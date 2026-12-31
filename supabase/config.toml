@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.registrations]
 verify_jwt = false # the function authenticates the user itself
+
+[functions.admin]
+verify_jwt = false # the function authenticates and authorizes the user itself

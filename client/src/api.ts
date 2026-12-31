@@ -68,3 +68,68 @@ export const register = async (courseId: number, d: Details & Consents): Promise
   (await registrations("POST", { courseId, ...d })).status;
 export const updateRegistration = (id: number, d: Details) => registrations("PATCH", { id, ...d });
 export const cancelRegistration = (id: number) => registrations("DELETE", { id });
+
+// ---- Management (the server checks that the user is an admin) ----
+
+export interface AdminCourse {
+  id: number;
+  name: string;
+  description: string;
+  ages: string;
+  days: string;
+  hours: string;
+  location: string;
+  teacher: string;
+  startDate: string;
+  endDate: string;
+  internalNotes: string;
+  monthlyPrice: number | null;
+  capacity: number;
+  sortOrder: number;
+  isActive: boolean;
+  registered: number;
+  waiting: number;
+}
+
+export interface AdminRegistration {
+  id: number;
+  courseId: number;
+  status: "registered" | "waitlist";
+  participantName: string;
+  participantAge: string;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  medicalInfo: string;
+  emergencyAlert: string;
+  photoConsent: boolean;
+  manual: boolean;
+  createdAt: string;
+}
+
+export interface AdminData {
+  courses: AdminCourse[];
+  registrations: AdminRegistration[];
+  summary: { registered: number; waiting: number; freeSeats: number; monthlyRevenue: number };
+}
+
+const ADMIN_ERRORS: Record<string, string> = {
+  unauthorized: "צריך להתחבר מחדש.",
+  forbidden: "אין הרשאת ניהול.",
+  invalid_details: "בדקו את השדות. יש ערך חסר או לא תקין.",
+  consent_required: "צריך לאשר שהטופס נחתם.",
+  already_registered: "המשתתף כבר רשום לחוג הזה.",
+  course_full: "החוג מלא. אפשר להגדיל את המכסה בלשונית החוגים.",
+  capacity_below_registered: "המכסה נמוכה ממספר הרשומים.",
+};
+
+export async function admin<T = { ok: true }>(action: string, payload: object = {}): Promise<T> {
+  const res = await fetch(`${API}/admin`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await getToken()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, action }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(ADMIN_ERRORS[data.error] ?? "הפעולה לא הצליחה. נסו שוב.");
+  return data;
+}

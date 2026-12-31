@@ -26,9 +26,16 @@ Deno.serve(async (req) => {
     return json({ error: "server_error" }, 500);
   }
 
+  const waiting = await db.from("registrations").select("course_id").eq("status", "waitlist");
+  if (waiting.error) {
+    console.error(waiting.error);
+    return json({ error: "server_error" }, 500);
+  }
+  const hasWaitlist = new Set(waiting.data.map((r) => r.course_id));
+
   return json({
     courses: data.map(({ monthly_price, seats_taken, ...c }) => {
-      const seatsLeft = Math.max(c.capacity - seats_taken, 0);
+      const seatsLeft = hasWaitlist.has(c.id) ? 0 : Math.max(c.capacity - seats_taken, 0);
       return {
         ...c,
         monthlyPrice: monthly_price,

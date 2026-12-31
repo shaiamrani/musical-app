@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { cancelRegistration, getCourses, getMyRegistrations, register, updateRegistration, type Course, type Registration } from "./api";
+import { Admin } from "./Admin";
+import { admin, cancelRegistration, getCourses, getMyRegistrations, register, updateRegistration, type Course, type Registration } from "./api";
 import { signIn, signOut, useSession } from "./auth";
 import { RegistrationForm } from "./RegistrationForm";
 import { CourseCard } from "./CourseCard";
@@ -14,6 +15,8 @@ export function App() {
   const [joining, setJoining] = useState<Course | null>(null);
   const [editing, setEditing] = useState<Registration | null>(null);
   const [notice, setNotice] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [managing, setManaging] = useState(false);
 
   const loadCourses = () => getCourses().then(setCourses).catch(() => setFailed(true));
   const loadMine = () => getMyRegistrations().then(setMine).catch((e) => setNotice(e.message));
@@ -23,6 +26,12 @@ export function App() {
   useEffect(() => {
     if (userId) loadMine();
     else setMine([]);
+  }, [userId]);
+
+  useEffect(() => {
+    setIsAdmin(false);
+    setManaging(false);
+    if (userId) admin<{ isAdmin: boolean }>("me").then((r) => setIsAdmin(r.isAdmin)).catch(() => {});
   }, [userId]);
 
   // After Google sign-in, reopen the course the visitor chose.
@@ -61,9 +70,10 @@ export function App() {
     <>
       <nav>
         {userId
-          ? <><span>{session!.user.email}</span><button onClick={() => signOut()}>התנתקות</button></>
+          ? <><span>{session!.user.email}</span>{isAdmin && <button onClick={() => { if (managing) refresh(); setManaging(!managing); }}>{managing ? "חזרה לאתר" : "ניהול"}</button>}<button onClick={() => signOut()}>התנתקות</button></>
           : <button onClick={() => signIn()}>התחברות עם Google</button>}
       </nav>
+      {managing ? <Admin /> : <>
       <header className="stage">
         <img className="hero" src="/hero.jpg" width={960} height={366}
           alt="ילדים עם מסכות תיאטרון סביב ספר קסום, ועליו הכיתוב: תגלו את הקסם של המיוזיקל" />
@@ -111,6 +121,7 @@ export function App() {
       <footer>
         <a href="https://www.instagram.com/musical_academy_il/" target="_blank" rel="noopener">עקבו אחרינו באינסטגרם</a>
       </footer>
+      </>}
     </>
   );
 }
