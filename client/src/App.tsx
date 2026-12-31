@@ -97,10 +97,10 @@ export function App() {
       <section className="program" id="courses">
         <h2>החוגים שלנו</h2>
         <div id="list" aria-live="polite">
-          {message ? <p id="status">{message}</p> : courses!.map((c) => <CourseCard key={c.id} course={c} onRegister={() => join(c)} />)}
+          {message ? <p id="status">{message}</p> : courses!.map((c) => <CourseCard key={c.id} course={c} signedIn={Boolean(userId)} onRegister={() => join(c)} />)}
         </div>
       </section>
-      {joining && (
+      {userId && joining && (
         <RegistrationForm title={`הרשמה: ${joining.name}`} withConsents onClose={() => setJoining(null)}
           onSubmit={async (d) => {
             const status = await register(joining.id, d);
