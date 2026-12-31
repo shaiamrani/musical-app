@@ -1,4 +1,5 @@
 // The only place the client talks to the server.
+import { getToken } from "./auth";
 const API = "https://pdsphewbszobermapfbu.supabase.co/functions/v1";
 
 export interface Course {
@@ -20,3 +21,50 @@ export async function getCourses(): Promise<Course[]> {
   if (!res.ok) throw new Error(`courses: ${res.status}`);
   return (await res.json()).courses;
 }
+
+export interface Details {
+  participantName: string;
+  participantAge: string;
+  isAdult: boolean;
+  contactName: string;
+  contactPhone: string;
+  medicalInfo: string;
+  emergencyAlert: string;
+}
+
+export interface Consents {
+  acceptTerms: boolean;
+  healthDeclaration: boolean;
+  dataConsent: boolean;
+  photoConsent: boolean;
+}
+
+export interface Registration extends Details {
+  id: number;
+  courseName: string;
+  status: "registered" | "waitlist";
+}
+
+const ERRORS: Record<string, string> = {
+  unauthorized: "צריך להתחבר מחדש.",
+  invalid_details: "בדקו את השם, הגיל ומספר הטלפון.",
+  consent_required: "צריך לאשר את התקנון, הצהרת הבריאות ושמירת הפרטים.",
+  already_registered: "המשתתף כבר רשום לחוג הזה.",
+};
+
+async function registrations(method: string, body?: object) {
+  const res = await fetch(`${API}/registrations`, {
+    method,
+    headers: { Authorization: `Bearer ${await getToken()}`, "Content-Type": "application/json" },
+    body: body && JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(ERRORS[data.error] ?? "הפעולה לא הצליחה. נסו שוב.");
+  return data;
+}
+
+export const getMyRegistrations = async (): Promise<Registration[]> => (await registrations("GET")).registrations;
+export const register = async (courseId: number, d: Details & Consents): Promise<Registration["status"]> =>
+  (await registrations("POST", { courseId, ...d })).status;
+export const updateRegistration = (id: number, d: Details) => registrations("PATCH", { id, ...d });
+export const cancelRegistration = (id: number) => registrations("DELETE", { id });

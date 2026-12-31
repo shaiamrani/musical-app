@@ -5,7 +5,7 @@ function seatsText(n: number) {
   return n === 1 ? "נשאר מקום אחד" : `נשארו ${n} מקומות`;
 }
 
-export function CourseCard({ course: c }: { course: Course }) {
+export function CourseCard({ course: c, onRegister }: { course: Course; onRegister: () => void }) {
   const details = [["גילאים", c.ages], ["יום", c.days], ["שעות", c.hours], ["מיקום", c.location]];
   return (
     <article>
@@ -32,7 +32,7 @@ export function CourseCard({ course: c }: { course: Course }) {
             <i key={i} className={i < c.capacity - c.seatsLeft ? "taken" : ""} />
           ))}
         </div>
-        <button disabled>ההרשמה תיפתח בקרוב</button>
+        <button className="primary" onClick={onRegister}>{c.status === "full" ? "הצטרפות לרשימת המתנה" : "הרשמה לחוג"}</button>
       </div>
     </article>
   );

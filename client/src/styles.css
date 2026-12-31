@@ -41,3 +41,22 @@
   @media (prefers-reduced-motion:reduce) {
     html { scroll-behavior:auto; }
   }
+
+  nav { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:10px; padding:8px 14px; background:#08030d; }
+  nav button, .mine button { width:auto; }
+  nav button { color:var(--gold); border:1px solid var(--gold); padding:6px 14px; }
+  button { cursor:pointer; }
+  button.primary { background:var(--gold); border:0; color:var(--ink); font-weight:800; }
+  button:disabled { opacity:.6; cursor:default; }
+  .notice { margin:16px; text-align:center; color:var(--gold); font-weight:800; }
+  .mine { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px; margin-bottom:10px; border-radius:12px; background:var(--paper); color:var(--ink); }
+  .mine span { flex:1 1 220px; }
+  dialog { width:min(480px,94vw); max-height:90vh; overflow:auto; border:0; border-radius:16px; padding:20px; background:var(--paper); color:var(--ink); }
+  dialog::backdrop { background:#000b; }
+  dialog form { display:flex; flex-direction:column; gap:12px; }
+  dialog h2 { margin:0; font-size:1.4rem; }
+  dialog label { display:flex; flex-direction:column; gap:4px; font-weight:600; }
+  dialog label.check { flex-direction:row; align-items:center; gap:8px; }
+  dialog input:not([type=checkbox]), dialog textarea { font:inherit; padding:10px; border:1px solid #a582c8; border-radius:8px; }
+  dialog details p { margin:6px 0 0; font-size:.95rem; }
+  .error { color:#a3132f; font-weight:800; margin:0; }
