@@ -10,7 +10,8 @@ alter table public.registrations alter column user_id drop not null;
 create table public.admins (email text primary key check (email = lower(email)));
 alter table public.admins enable row level security;
 revoke all on public.admins from anon, authenticated;
--- Add the admin address directly in the database (not stored in this public repository).
+-- Add the admin's address directly in the database (not stored in this public repository):
+-- insert into public.admins values ('admin@example.com');
 
 -- Replace the sample counts with real ones, and never allow overbooking.
 update public.courses c set seats_taken =
